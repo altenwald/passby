@@ -14,10 +14,19 @@ defmodule Passby.Instance do
           bind_address: :inet.ip4_address() | nil,
           acceptor: pid() | nil,
           expectations: [map()],
-          caller: pid() | nil
+          caller: pid() | nil,
+          in_flight: MapSet.t(:gen_tcp.socket())
         }
 
-  defstruct [:socket, :port, :bind_address, :acceptor, :caller, expectations: []]
+  defstruct [
+    :socket,
+    :port,
+    :bind_address,
+    :acceptor,
+    :caller,
+    expectations: [],
+    in_flight: MapSet.new()
+  ]
 
   @doc """
   Starts a new `Passby.Instance` linked to the calling process.
@@ -134,7 +143,9 @@ defmodule Passby.Instance do
       :gen_tcp.close(state.socket)
     end
 
-    {:reply, :ok, %{state | socket: nil, acceptor: nil}}
+    Enum.each(state.in_flight, &:gen_tcp.close/1)
+
+    {:reply, :ok, %{state | socket: nil, acceptor: nil, in_flight: MapSet.new()}}
   end
 
   def handle_call(:up, _from, state) do
@@ -152,9 +163,20 @@ defmodule Passby.Instance do
     end
   end
 
-  def handle_call({:match_and_consume, method, path}, _from, state) do
+  def handle_call({:match_and_consume, method, path, client_socket}, _from, state) do
     {handler, path_params, new_expectations} = match_and_consume(state.expectations, method, path)
-    {:reply, {handler, path_params}, %{state | expectations: new_expectations}}
+
+    {:reply, {handler, path_params},
+     %{
+       state
+       | expectations: new_expectations,
+         in_flight: MapSet.put(state.in_flight, client_socket)
+     }}
+  end
+
+  @impl GenServer
+  def handle_cast({:release_socket, client_socket}, state) do
+    {:noreply, %{state | in_flight: MapSet.delete(state.in_flight, client_socket)}}
   end
 
   @impl GenServer
@@ -210,9 +232,16 @@ defmodule Passby.Instance do
     case HttpParser.parse_request(client_socket) do
       {:ok, conn} ->
         {handler, path_params} =
-          GenServer.call(server_pid, {:match_and_consume, conn.method, conn.request_path})
+          GenServer.call(
+            server_pid,
+            {:match_and_consume, conn.method, conn.request_path, client_socket}
+          )
 
-        dispatch_handler(client_socket, put_path_params(conn, path_params), handler)
+        try do
+          dispatch_handler(client_socket, put_path_params(conn, path_params), handler)
+        after
+          GenServer.cast(server_pid, {:release_socket, client_socket})
+        end
 
       {:error, _reason} ->
         :gen_tcp.close(client_socket)
