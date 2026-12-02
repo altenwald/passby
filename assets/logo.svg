@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="80 65 352 335" width="512" height="420">
+  <ellipse cx="256" cy="376" rx="146" ry="12" fill="#1b3566" opacity="0.10"/>
+
+  <!-- Mock HTTP window -->
+  <g stroke="#1b3566" stroke-width="11" stroke-linejoin="round">
+    <rect x="116" y="100" width="280" height="236" rx="22" fill="#eef4ff"/>
+    <path d="M116 150 H396 V122 A22 22 0 0 0 374 100 H138 A22 22 0 0 0 116 122 Z" fill="#d3e2fb"/>
+  </g>
+  <path d="M136 112 H256" stroke="#ffffff" stroke-opacity="0.8" stroke-width="6" stroke-linecap="round"/>
+
+  <!-- Window control dots -->
+  <circle cx="148" cy="125" r="8" fill="#e8327c" stroke="#1b3566" stroke-width="5"/>
+  <circle cx="176" cy="125" r="8" fill="#f5962a" stroke="#1b3566" stroke-width="5"/>
+  <circle cx="204" cy="125" r="8" fill="#1fb5a8" stroke="#1b3566" stroke-width="5"/>
+
+  <!-- Mock route lines -->
+  <g stroke="#8fb3ea" stroke-width="10" stroke-linecap="round">
+    <line x1="150" y1="190" x2="250" y2="190"/>
+    <line x1="150" y1="222" x2="310" y2="222"/>
+  </g>
+
+  <!-- HTTP 200 / Bypass badge -->
+  <rect x="150" y="252" width="212" height="54" rx="14" fill="#2f6fd6" stroke="#1b3566" stroke-width="9" stroke-linejoin="round"/>
+  <path d="M166 264 H254" stroke="#ffffff" stroke-opacity="0.6" stroke-width="5" stroke-linecap="round"/>
+  <path d="M182 269 L202 279 L182 289 Z" fill="#1fb5a8" stroke="#1b3566" stroke-width="5" stroke-linejoin="round"/>
+  <line x1="220" y1="279" x2="334" y2="279" stroke="#eef4ff" stroke-width="9" stroke-linecap="round"/>
+</svg>

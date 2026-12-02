@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/logo.svg" alt="Passby Logo" width="160">
+</p>
+
 # Passby
 
 [![Hex Package](https://img.shields.io/hexpm/v/passby.svg)](https://hex.pm/packages/passby)
